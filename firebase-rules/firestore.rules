@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // ============================================================
+    // USERS COLLECTION
+    // Each user controls their own profile
+    // ============================================================
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasAll(['uid', 'email', 'createdAt']);
+      allow update: if isOwner(userId)
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if isOwner(userId);
+    }
+
+    // ============================================================
+    // PREDICTIONS COLLECTION
+    // Users can only access their own predictions
+    // Public predictions can be shared (optional flag)
+    // ============================================================
+    match /predictions/{predictionId} {
+      allow read: if isAuthenticated()
+        && (resource.data.uid == auth.uid || resource.data.isPublic == true);
+      allow create: if isAuthenticated()
+        && request.resource.data.uid == auth.uid
+        && request.resource.data.keys().hasAll([
+          'uid', 'homeTeam', 'awayTeam', 'predictedScore',
+          'homeWinProb', 'drawProb', 'awayWinProb', 'createdAt'
+        ]);
+      allow update: if isOwner(resource.data.uid);
+      allow delete: if isOwner(resource.data.uid);
+    }
+
+    // ============================================================
+    // SETTINGS COLLECTION
+    // User preferences — owner only
+    // ============================================================
+    match /settings/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId);
+    }
+
+    // ============================================================
+    // LEADERBOARD — read for all authenticated users
+    // Writes go through Cloud Functions only
+    // ============================================================
+    match /leaderboard/{oderId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+  }
+}

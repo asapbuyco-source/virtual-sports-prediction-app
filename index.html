@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>Vantage Predict — BetPawa Virtual Sports Prediction Engine</title>
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+      import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyBxFaGhCmaFjRQObUSIwGpiOip9iAUugEU",
+        authDomain: "virtualvantage-e06b2.firebaseapp.com",
+        projectId: "virtualvantage-e06b2",
+        storageBucket: "virtualvantage-e06b2.firebasestorage.app",
+        messagingSenderId: "427441284118",
+        appId: "1:427441284118:web:92899bd279af6b72f44137",
+        measurementId: "G-XSES51R3YJ"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const googleProvider = new GoogleAuthProvider();
+
+      window.vantageAuth = {
+        signInWithGoogle: () => signInWithPopup(auth, googleProvider),
+        signInWithEmail: (email, password) => signInWithEmailAndPassword(auth, email, password),
+        createAccount: (email, password) => createUserWithEmailAndPassword(auth, email, password),
+        logout: () => signOut(auth),
+        onAuthChange: (cb) => onAuthStateChanged(auth, cb),
+        getAuth: () => auth,
+      };
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

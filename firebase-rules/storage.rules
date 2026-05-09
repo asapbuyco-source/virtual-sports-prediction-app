@@ -1,0 +1,27 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // User profile avatars
+    match /avatars/{userId}/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if request.auth.uid == userId
+        && fileName.matches('.*\\.(jpg|jpeg|png|gif|webp)$')
+        && request.resource.size < 5 * 1024 * 1024 // Max 5MB
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // Generic secure file storage for authenticated users
+    match /users/{userId}/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if request.auth.uid == userId
+        && request.resource.size < 10 * 1024 * 1024; // Max 10MB
+    }
+
+    // Public assets (if needed)
+    match /public/{fileName} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

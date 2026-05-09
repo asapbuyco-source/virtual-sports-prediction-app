@@ -1,0 +1,25 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "predictions": {
+      "$predictionId": {
+        ".read": "auth != null && (resource.data.uid == auth.uid || resource.data.isPublic == true)",
+        ".write": "auth != null && auth.uid == resource.data.uid",
+        ".validate": "newData.hasChild('homeTeam') && newData.hasChild('awayTeam') && newData.hasChild('predictedScore')"
+      }
+    },
+    "settings": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    }
+  }
+}
