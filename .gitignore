@@ -1,0 +1,9 @@
+/dist
+/firebase-rules
+/index.html
+/package-lock.json
+/package.json
+/public
+/src
+/tsconfig.json
+/vite.config.ts
